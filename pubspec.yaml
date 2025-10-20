@@ -30,6 +30,12 @@ dependencies:
   # Storage
   shared_preferences: ^2.2.2
   
+  # Firebase
+  firebase_core: ^2.15.1
+  firebase_auth: ^4.7.4
+  cloud_firestore: ^4.9.1
+  firebase_storage: ^11.2.6
+  
   # Voice & Speech
   speech_to_text: ^6.6.0
   flutter_tts: ^3.8.5

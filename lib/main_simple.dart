@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import 'services/mock_auth_service.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'services/firebase_auth_service.dart';
 import 'services/n8n_service.dart';
 import 'change_password_page.dart';
 import 'product_detail_page.dart';
@@ -17,7 +19,11 @@ import 'settings_page.dart';
 import 'notifications_page.dart';
 import 'ai_designer_page.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const CraftMindApp());
 }
 
@@ -27,7 +33,7 @@ class CraftMindApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => MockAuthService(),
+      create: (context) => FirebaseAuthService(),
       child: MaterialApp(
         title: 'Craft AI Mind',
         theme: ThemeData(
@@ -51,7 +57,7 @@ class AuthWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<MockAuthService>(
+    return Consumer<FirebaseAuthService>(
       builder: (context, authService, child) {
         if (authService.isLoading) {
           return const Scaffold(
@@ -1089,7 +1095,7 @@ class _LoginPageState extends State<LoginPage> {
       _isLoading = true;
     });
 
-    final authService = Provider.of<MockAuthService>(context, listen: false);
+    final authService = Provider.of<FirebaseAuthService>(context, listen: false);
     final success = await authService.signIn(
       email: _emailController.text.trim(),
       password: _passwordController.text,
@@ -1441,7 +1447,7 @@ class _RegisterPageState extends State<RegisterPage> {
       _isLoading = true;
     });
 
-    final authService = Provider.of<MockAuthService>(context, listen: false);
+    final authService = Provider.of<FirebaseAuthService>(context, listen: false);
     final success = await authService.signUp(
       email: _emailController.text.trim(),
       password: _passwordController.text,
@@ -1902,7 +1908,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             TextButton(
               onPressed: () async {
                 Navigator.of(context).pop();
-                final authService = Provider.of<MockAuthService>(context, listen: false);
+                final authService = Provider.of<FirebaseAuthService>(context, listen: false);
                 await authService.signOut();
                 // Navigate to login page after logout
                 Navigator.pushReplacement(
