@@ -1,0 +1,801 @@
+{
+  "name": "Craft AI Mind - Complete Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "auth-webhook",
+      "name": "Auth Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "auth-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "signup-condition",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "signup",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "auth-router",
+      "name": "Auth Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={{ $env.FIREBASE_WEB_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "name": "password",
+              "value": "={{ $json.body.password }}"
+            },
+            {
+              "name": "returnSecureToken",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "firebase-signup",
+      "name": "Firebase Signup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{ $env.FIREBASE_WEB_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "name": "password",
+              "value": "={{ $json.body.password }}"
+            },
+            {
+              "name": "returnSecureToken",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "firebase-signin",
+      "name": "Firebase Signin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/users/{{ $json.localId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "={\n  \"email\": {\"stringValue\": \"{{ $json.body.email }}\"},\n  \"fullName\": {\"stringValue\": \"{{ $json.body.fullName }}\"},\n  \"createdAt\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"},\n  \"lastLogin\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"}\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "save-user-data",
+      "name": "Save User Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"userId\": \"{{ $json.localId }}\",\n  \"email\": \"{{ $json.email }}\",\n  \"idToken\": \"{{ $json.idToken }}\",\n  \"refreshToken\": \"{{ $json.refreshToken }}\"\n}",
+        "options": {}
+      },
+      "id": "auth-response",
+      "name": "Auth Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-design",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ai-design-webhook",
+      "name": "AI Design Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 600],
+      "webhookId": "ai-design-webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/text-to-image",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.STABILITY_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text_prompts",
+              "value": "=[{\"text\": \"{{ $json.body.description }}\", \"weight\": 1}]"
+            },
+            {
+              "name": "cfg_scale",
+              "value": "7"
+            },
+            {
+              "name": "height",
+              "value": "1024"
+            },
+            {
+              "name": "width",
+              "value": "1024"
+            },
+            {
+              "name": "samples",
+              "value": "1"
+            },
+            {
+              "name": "steps",
+              "value": "30"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "stability-ai-generate",
+      "name": "Stability AI Generate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 600]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/designs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "={\n  \"userId\": {\"stringValue\": \"{{ $json.body.userId }}\"},\n  \"workshopId\": {\"stringValue\": \"{{ $json.body.workshopId }}\"},\n  \"description\": {\"stringValue\": \"{{ $json.body.description }}\"},\n  \"imageUrl\": {\"stringValue\": \"{{ $json.artifacts[0].base64 }}\"},\n  \"status\": {\"stringValue\": \"generated\"},\n  \"createdAt\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"},\n  \"updatedAt\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"}\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "save-design",
+      "name": "Save Design",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 600]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"designId\": \"{{ $json.name.split('/').pop() }}\",\n  \"imageUrl\": \"{{ $json.fields.imageUrl.stringValue }}\",\n  \"status\": \"{{ $json.fields.status.stringValue }}\"\n}",
+        "options": {}
+      },
+      "id": "design-response",
+      "name": "Design Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 600]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "chat-webhook",
+      "name": "Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 900],
+      "webhookId": "chat-webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.OPENAI_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-4"
+            },
+            {
+              "name": "messages",
+              "value": "=[{\"role\": \"system\", \"content\": \"You are a helpful AI assistant for furniture design workshops. Provide design suggestions, answer questions about furniture, materials, and help customers communicate with workshops.\"}, {\"role\": \"user\", \"content\": \"{{ $json.body.message }}\"}]"
+            },
+            {
+              "name": "max_tokens",
+              "value": "500"
+            },
+            {
+              "name": "temperature",
+              "value": "0.7"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "openai-chat",
+      "name": "OpenAI Chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 900]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/chatMessages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "={\n  \"userId\": {\"stringValue\": \"{{ $json.body.userId }}\"},\n  \"workshopId\": {\"stringValue\": \"{{ $json.body.workshopId }}\"},\n  \"designId\": {\"stringValue\": \"{{ $json.body.designId }}\"},\n  \"message\": {\"stringValue\": \"{{ $json.body.message }}\"},\n  \"response\": {\"stringValue\": \"{{ $json.choices[0].message.content }}\"},\n  \"timestamp\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"}\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "save-chat-message",
+      "name": "Save Chat Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 900]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"messageId\": \"{{ $json.name.split('/').pop() }}\",\n  \"response\": \"{{ $json.fields.response.stringValue }}\"\n}",
+        "options": {}
+      },
+      "id": "chat-response",
+      "name": "Chat Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 900]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contract",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "contract-webhook",
+      "name": "Contract Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 1200],
+      "webhookId": "contract-webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/users/{{ $json.body.userId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-user-data",
+      "name": "Get User Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 1200]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/workshops/{{ $json.body.workshopId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "get-workshop-data",
+      "name": "Get Workshop Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 1400]
+    },
+    {
+      "parameters": {
+        "url": "https://api.html-pdf-node.com/convert",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "html",
+              "value": "=<!DOCTYPE html>\n<html>\n<head>\n    <title>Furniture Design Contract</title>\n    <style>\n        body { font-family: Arial, sans-serif; margin: 40px; }\n        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; }\n        .section { margin: 20px 0; }\n        .signature { margin-top: 50px; }\n    </style>\n</head>\n<body>\n    <div class=\"header\">\n        <h1>FURNITURE DESIGN CONTRACT</h1>\n        <p>Contract ID: {{ $json.body.designId }}</p>\n        <p>Date: {{ new Date().toLocaleDateString() }}</p>\n    </div>\n    \n    <div class=\"section\">\n        <h2>Customer Information</h2>\n        <p><strong>Name:</strong> {{ $('Get User Data').item.json.fields.fullName.stringValue }}</p>\n        <p><strong>Email:</strong> {{ $('Get User Data').item.json.fields.email.stringValue }}</p>\n    </div>\n    \n    <div class=\"section\">\n        <h2>Workshop Information</h2>\n        <p><strong>Workshop:</strong> {{ $('Get Workshop Data').item.json.fields.name.stringValue }}</p>\n        <p><strong>Contact:</strong> {{ $('Get Workshop Data').item.json.fields.email.stringValue }}</p>\n    </div>\n    \n    <div class=\"section\">\n        <h2>Design Specifications</h2>\n        <p><strong>Description:</strong> {{ $json.body.description }}</p>\n        <p><strong>Measurements:</strong></p>\n        <ul>\n            {{ $json.body.measurements.map(m => `<li>${m.name}: ${m.value} ${m.unit}</li>`).join('') }}\n        </ul>\n    </div>\n    \n    <div class=\"section\">\n        <h2>Terms & Conditions</h2>\n        <p>1. The workshop agrees to create the furniture according to the specifications provided.</p>\n        <p>2. Payment terms: 50% deposit, 50% upon completion.</p>\n        <p>3. Delivery timeline: 4-6 weeks from approval.</p>\n        <p>4. Any modifications must be approved by both parties.</p>\n    </div>\n    \n    <div class=\"signature\">\n        <p>Customer Signature: _________________ Date: _________</p>\n        <p>Workshop Signature: _________________ Date: _________</p>\n    </div>\n</body>\n</html>"
+            },
+            {
+              "name": "format",
+              "value": "A4"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "generate-pdf",
+      "name": "Generate PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 1200]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/contracts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "={\n  \"contractId\": {\"stringValue\": \"{{ $json.body.designId }}\"},\n  \"userId\": {\"stringValue\": \"{{ $json.body.userId }}\"},\n  \"workshopId\": {\"stringValue\": \"{{ $json.body.workshopId }}\"},\n  \"pdfUrl\": {\"stringValue\": \"{{ $json.pdfUrl }}\"},\n  \"status\": {\"stringValue\": \"generated\"},\n  \"createdAt\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"}\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "save-contract",
+      "name": "Save Contract",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 1200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@craftmind.ai",
+        "toEmail": "={{ $('Get User Data').item.json.fields.email.stringValue }}",
+        "subject": "Your Furniture Design Contract - Craft AI Mind",
+        "message": "Dear {{ $('Get User Data').item.json.fields.fullName.stringValue }},\n\nYour furniture design contract has been generated and is ready for review.\n\nContract ID: {{ $json.body.designId }}\nWorkshop: {{ $('Get Workshop Data').item.json.fields.name.stringValue }}\n\nPlease review the attached contract and contact the workshop if you have any questions.\n\nBest regards,\nCraft AI Mind Team",
+        "attachments": "=[{\"filename\": \"contract.pdf\", \"content\": \"{{ $('Generate PDF').item.json.pdf }}\"}]",
+        "options": {}
+      },
+      "id": "send-email",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1120, 1200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"contractId\": \"{{ $json.name.split('/').pop() }}\",\n  \"pdfUrl\": \"{{ $json.fields.pdfUrl.stringValue }}\",\n  \"emailSent\": true\n}",
+        "options": {}
+      },
+      "id": "contract-response",
+      "name": "Contract Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1340, 1200]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shipping",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "shipping-webhook",
+      "name": "Shipping Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 1500],
+      "webhookId": "shipping-webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/{{ $env.FIREBASE_PROJECT_ID }}/databases/(default)/documents/shippingOrders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "={\n  \"userId\": {\"stringValue\": \"{{ $json.body.userId }}\"},\n  \"products\": {\"arrayValue\": {\"values\": {{ $json.body.products.map(p => `{\"mapValue\": {\"fields\": {\"id\": {\"stringValue\": \"${p.id}\"}, \"name\": {\"stringValue\": \"${p.name}\"}, \"price\": {\"numberValue\": ${p.price}, \"quantity\": {\"integerValue\": ${p.quantity}}}}}`).join(',') }}}},\n  \"totalAmount\": {\"numberValue\": {{ $json.body.totalAmount }}},\n  \"shippingAddress\": {\"stringValue\": \"{{ $json.body.shippingAddress }}\"},\n  \"status\": {\"stringValue\": \"pending\"},\n  \"createdAt\": {\"timestampValue\": \"{{ new Date().toISOString() }}\"}\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "save-shipping-order",
+      "name": "Save Shipping Order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 1500]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"orderId\": \"{{ $json.name.split('/').pop() }}\",\n  \"status\": \"{{ $json.fields.status.stringValue }}\"\n}",
+        "options": {}
+      },
+      "id": "shipping-response",
+      "name": "Shipping Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [680, 1500]
+    }
+  ],
+  "connections": {
+    "Auth Webhook": {
+      "main": [
+        [
+          {
+            "node": "Auth Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auth Router": {
+      "main": [
+        [
+          {
+            "node": "Firebase Signup",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Firebase Signin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firebase Signup": {
+      "main": [
+        [
+          {
+            "node": "Save User Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firebase Signin": {
+      "main": [
+        [
+          {
+            "node": "Save User Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save User Data": {
+      "main": [
+        [
+          {
+            "node": "Auth Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Design Webhook": {
+      "main": [
+        [
+          {
+            "node": "Stability AI Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stability AI Generate": {
+      "main": [
+        [
+          {
+            "node": "Save Design",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Design": {
+      "main": [
+        [
+          {
+            "node": "Design Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat": {
+      "main": [
+        [
+          {
+            "node": "Save Chat Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Chat Message": {
+      "main": [
+        [
+          {
+            "node": "Chat Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contract Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get User Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Workshop Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Data": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Workshop Data": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate PDF": {
+      "main": [
+        [
+          {
+            "node": "Save Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Contract": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Contract Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shipping Webhook": {
+      "main": [
+        [
+          {
+            "node": "Save Shipping Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Shipping Order": {
+      "main": [
+        [
+          {
+            "node": "Shipping Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 5,
+  "updatedAt": "2024-01-15T10:00:00.000Z",
+  "versionId": "1"
+}

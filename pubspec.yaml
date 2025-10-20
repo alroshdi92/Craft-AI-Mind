@@ -1,0 +1,59 @@
+name: craft_mind_ai
+description: A mobile application for AI-powered furniture design and workshop management
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # UI & Navigation
+  cupertino_icons: ^1.0.2
+  flutter_svg: ^2.0.9
+  
+  # State Management
+  provider: ^6.1.1
+  
+  # HTTP & API
+  http: ^1.1.2
+  dio: ^5.4.0
+  
+  # Image & Media
+  image_picker: ^1.0.4
+  photo_view: ^0.14.0
+  
+  # Storage
+  shared_preferences: ^2.2.2
+  
+  # Voice & Speech
+  speech_to_text: ^6.6.0
+  flutter_tts: ^3.8.5
+  
+  # File & Storage
+  path_provider: ^2.1.2
+  
+  # UI Components
+  flutter_staggered_grid_view: ^0.7.0
+  shimmer: ^3.0.0
+  lottie: ^2.7.0
+  
+  # Utils
+  intl: ^0.19.0
+  uuid: ^4.2.1
+  permission_handler: ^11.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/

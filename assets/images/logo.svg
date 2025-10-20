@@ -1,0 +1,34 @@
+<svg width="200" height="120" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background arch shape -->
+  <path d="M20 20 Q100 5 180 20 L180 80 Q100 95 20 80 Z" fill="#6F4E37"/>
+  
+  <!-- Floor lamp -->
+  <g transform="translate(45, 25)">
+    <!-- Lamp base -->
+    <rect x="8" y="35" width="4" height="15" fill="#E0D4C6"/>
+    <!-- Lamp pole -->
+    <rect x="9" y="20" width="2" height="20" fill="#E0D4C6"/>
+    <!-- Lamp shade -->
+    <path d="M5 20 L15 20 L12 10 Z" fill="#E0D4C6"/>
+  </g>
+  
+  <!-- Armchair -->
+  <g transform="translate(120, 25)">
+    <!-- Chair seat -->
+    <rect x="5" y="35" width="25" height="8" fill="#E0D4C6"/>
+    <!-- Chair back -->
+    <rect x="5" y="25" width="8" height="15" fill="#E0D4C6"/>
+    <rect x="22" y="25" width="8" height="15" fill="#E0D4C6"/>
+    <!-- Chair arms -->
+    <rect x="3" y="30" width="4" height="12" fill="#E0D4C6"/>
+    <rect x="28" y="30" width="4" height="12" fill="#E0D4C6"/>
+  </g>
+  
+  <!-- CRAFTMIND text -->
+  <text x="100" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#6F4E37">CRAFTMIND</text>
+  
+  <!-- AI FURNITURE WORKSHOPS text -->
+  <text x="100" y="90" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="normal" fill="#8B6B55">AI FURNITURE WORKSHOPS</text>
+</svg>
+
+

@@ -1,0 +1,17 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Dark gray background circle -->
+  <circle cx="60" cy="60" r="60" fill="#2C2C2C"/>
+  
+  <!-- Main U-shaped base (armchair base) -->
+  <path d="M25 75 Q25 45 60 45 Q95 45 95 75 L95 85 Q95 95 85 95 L35 95 Q25 95 25 85 Z" fill="white"/>
+  
+  <!-- Backrest/Cushion -->
+  <rect x="35" y="50" width="50" height="20" rx="8" ry="8" fill="white"/>
+  
+  <!-- Left leg -->
+  <rect x="30" y="95" width="8" height="12" rx="2" fill="white" transform="rotate(-5 34 101)"/>
+  
+  <!-- Right leg -->
+  <rect x="82" y="95" width="8" height="12" rx="2" fill="white" transform="rotate(5 86 101)"/>
+</svg>
+
